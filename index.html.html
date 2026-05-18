@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AQA Business Revision</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+:root{
+  --bg:#0a0a0f;--surface:#14141e;--surface2:#1e1e2e;--border:#2a2a3e;
+  --text:#f0f0f8;--muted:#7777aa;--accent:#7c6fff;--green:#00c896;
+  --red:#ff4d6d;--amber:#ffb347;--teal:#00e5c4;--pink:#ff6b9d;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px 0;position:sticky;top:0;z-index:50;}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--accent);}
+.logo span{color:var(--text);}
+.score{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-family:'Syne',sans-serif;font-weight:700;}
+
+/* TOPIC SCROLL */
+.topic-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;scrollbar-width:none;}
+.topic-scroll::-webkit-scrollbar{display:none;}
+.t-pill{flex-shrink:0;padding:7px 13px;border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:none;background:transparent;color:var(--muted);font-size:11px;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;white-space:nowrap;}
+.t-pill.on{color:var(--text);border-bottom:2px solid var(--accent);}
+
+/* SECTION TABS */
+.sec-tabs{display:flex;gap:0;background:var(--surface2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.sec-tabs::-webkit-scrollbar{display:none;}
+.sec-tab{flex-shrink:0;padding:11px 14px;font-size:12px;font-family:'Syne',sans-serif;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.sec-tab.on{color:var(--text);border-bottom-color:var(--accent);}
+
+/* CONTENT */
+.content{padding:16px;}
+.topic-panel{display:none;}.topic-panel.on{display:block;}
+.sec-panel{display:none;}.sec-panel.on{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;}
+
+/* TEACHER NOTES */
+.tn-intro{font-size:13px;line-height:1.9;color:var(--text);margin-bottom:14px;}
+.tn-section{margin-bottom:16px;}
+.tn-heading{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding:4px 10px;border-radius:6px;display:inline-block;}
+.tn-body{font-size:13px;line-height:1.9;color:var(--text);}
+
+/* KEY TERMS */
+.term{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;}
+.term-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:5px;}
+.term-def{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* KEY POINTS */
+.kp{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px;font-size:13px;line-height:1.7;}
+.kp-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:7px;}
+
+/* CHAINS */
+.chain-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.chain-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;font-family:'Syne',sans-serif;text-transform:uppercase;letter-spacing:.04em;}
+.chain-nodes{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px;}
+.cn{padding:5px 10px;border-radius:6px;font-size:12px;font-weight:500;}
+.ca{color:var(--muted);font-size:15px;font-weight:700;}
+.chain-eval{background:var(--surface2);border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 7px 7px 0;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px;}
+.chain-eval strong{color:var(--text);}
+.rw-toggle{background:var(--surface2);border:1px dashed var(--border);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--muted);cursor:pointer;width:100%;text-align:left;}
+.rw-content{display:none;font-size:12px;color:var(--text);line-height:1.7;margin-top:7px;padding-top:7px;border-top:1px solid var(--border);}
+
+/* FORMULAS */
+.formula{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.formula-name{font-size:12px;color:var(--muted);}
+.formula-eq{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--teal);text-align:right;flex-shrink:0;}
+
+/* BLURTING */
+.blurt-intro{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+.blurt-select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%;margin-bottom:12px;outline:none;}
+.blurt-label{font-size:11px;font-weight:700;font-family:'Syne',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.blurt-chain-display{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;}
+.blurt-chain-title{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:10px;font-family:'Syne',sans-serif;}
+.blurt-nodes-hidden{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;}
+.blurt-node-blank{width:80px;height:30px;background:var(--border);border-radius:6px;display:inline-block;}
+.blurt-ta{width:100%;min-height:100px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;resize:none;outline:none;line-height:1.7;}
+.blurt-ta:focus{border-color:var(--accent);}
+.btn{padding:11px 18px;border-radius:9px;border:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;width:100%;margin-bottom:8px;}
+.btn-accent{background:var(--accent);color:white;}
+.btn-teal{background:var(--teal);color:#000;}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);}
+.btn-sm{width:auto;padding:8px 14px;font-size:12px;margin-bottom:0;}
+.blurt-feedback{background:var(--surface2);border-radius:10px;padding:14px;margin-top:10px;display:none;font-size:13px;line-height:1.7;}
+.blurt-feedback.show{display:block;}
+.blurt-answer-reveal{background:var(--surface2);border-left:3px solid var(--green);padding:12px;border-radius:0 9px 9px 0;margin-top:10px;display:none;font-size:12px;line-height:1.8;color:var(--text);}
+.blurt-answer-reveal.show{display:block;}
+
+/* MCQ */
+.mcq-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.mcq-q{font-size:13px;font-weight:500;line-height:1.6;margin-bottom:12px;}
+.mcq-opt{display:block;width:100%;padding:10px 13px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:13px;cursor:pointer;text-align:left;margin-bottom:6px;font-family:'DM Sans',sans-serif;}
+.mcq-opt.correct{background:#0d3326;border-color:var(--green);color:var(--green);}
+.mcq-opt.wrong{background:#3a0d15;border-color:var(--red);color:var(--red);}
+.mcq-opt.reveal{background:#0d3326;border-color:var(--green);color:var(--green);}
+.mcq-fb{margin-top:8px;padding:9px 12px;border-radius:8px;font-size:12px;line-height:1.5;display:none;}
+.mcq-fb.show{display:block;}
+.mcq-fb.c{background:#0d3326;color:var(--green);}
+.mcq-fb.w{background:#3a0d15;color:#ff8099;}
+
+/* FILL GAP */
+.ftg-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.ftg-sent{font-size:13px;line-height:2.2;margin-bottom:10px;}
+.ftg-in{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:130px;outline:none;}
+.ftg-in:focus{border-color:var(--accent);}
+.ftg-in.c{border-color:var(--green);background:#0d3326;color:var(--green);}
+.ftg-in.w{border-color:var(--red);background:#3a0d15;color:var(--red);}
+.ftg-msg{font-size:12px;margin-top:6px;display:block;}
+
+/* WRITTEN */
+.written-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.w-marks{display:inline-block;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--amber);font-size:11px;font-weight:700;font-family:'Syne',sans-serif;margin-bottom:8px;}
+.w-ctx{background:var(--surface2);border-left:3px solid var(--accent);padding:9px 11px;border-radius:0 7px 7px 0;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;}
+.w-q{font-size:13px;line-height:1.6;margin-bottom:10px;font-weight:500;}
+.w-ta{width:100%;min-height:130px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;resize:vertical;outline:none;line-height:1.6;}
+.w-ta:focus{border-color:var(--accent);}
+.ai-fb{margin-top:10px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px;display:none;font-size:13px;line-height:1.7;}
+.ai-fb.show{display:block;}
+.copy-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5;}
+
+/* CALC */
+.calc-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.calc-data{background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.8;color:var(--muted);}
+.calc-ans{display:none;margin-top:10px;background:var(--surface2);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:12px;font-size:12px;line-height:1.9;color:var(--text);white-space:pre-wrap;}
+
+/* COLORS */
+.c1{color:#7c6fff;}.bg1{background:#2a2045;border-color:#7c6fff !important;}
+.c2{color:#ff6b9d;}.bg2{background:#3a1a28;border-color:#ff6b9d !important;}
+.c3{color:#00e5c4;}.bg3{background:#003330;border-color:#00e5c4 !important;}
+.c4{color:#ffb347;}.bg4{background:#332500;border-color:#ffb347 !important;}
+.c5{color:#6bffb8;}.bg5{background:#103328;border-color:#6bffb8 !important;}
+.c6{color:#ff8c69;}.bg6{background:#3a1a0f;border-color:#ff8c69 !important;}
+.c7{color:#a78bfa;}.bg7{background:#2d1f5e;border-color:#a78bfa !important;}
+.c8{color:#f472b6;}.bg8{background:#3d1030;border-color:#f472b6 !important;}
+.c9{color:#34d399;}.bg9{background:#0d3326;border-color:#34d399 !important;}
+.c10{color:#60a5fa;}.bg10{background:#0d2340;border-color:#60a5fa !important;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.fade{animation:fadeIn .2s ease;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">AQA <span>Business</span></div>
+    <div class="score" id="score">Score: 0</div>
+  </div>
+  <div class="topic-scroll" id="topic-scroll"></div>
+</div>
+
+<div class="sec-tabs" id="sec-tabs">
+  <div class="sec-tab on" onclick="switchSec('teacher',this)">Teacher Notes</div>
+  <div class="sec-tab" onclick="switchSec('terms',this)">Key Terms</div>
+  <div class="sec-tab" onclick="switchSec('chains',this)">Chains</div>
+  <div class="sec-tab" onclick="switchSec('formulas',this)">Formulas</div>
+  <div class="sec-tab" onclick="switchSec('blurt',this)">Blurt</div>
+  <div class="sec-tab" onclick="switchSec('practice',this)">Practice</div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+let score=0, curTopic=0, curSec='teacher';
+
+const COLORS=['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10'];
+const CVS=['#7c6fff','#ff6b9d','#00e5c4','#ffb347','#6bffb8','#ff8c69','#a78bfa','#f472b6','#34d399','#60a5fa'];
+const CLS=['#2a2045','#3a1a28','#003330','#332500','#103328','#3a1a0f','#2d1f5e','#3d1030','#0d3326','#0d2340'];
+
+const TOPICS=[
+{label:'T1: Business',short:'Business',
+ teacher:{
+  intro:'Every business exists for a reason — and that reason shapes every decision it makes. Most businesses want profit. Some want growth. Some just want to survive. A few genuinely prioritise social good. The key insight is that objectives drive behaviour. A business chasing growth will take risks a survival-focused business never would.',
+  sections:[
+   {h:'Why business form matters',b:'The legal structure determines two things: who is liable if things go wrong, and who can invest. A sole trader is simple — one person, full control, but if the business fails they lose everything personally (unlimited liability). A Ltd company gives owners protection — shareholders only lose what they put in. A PLC goes further and opens up to public investment through the stock market, raising enormous capital but losing privacy and control. Always link back to the owner\'s risk appetite and funding needs.'},
+   {h:'The mission hierarchy',b:'Think of this as a waterfall. The mission is the big dream. Corporate objectives make it measurable. Functional objectives give each department their piece. Strategy is the plan. Tactics are the daily actions. The exam wants you to show these are linked — a tactic that contradicts the mission is a strategic failure.'},
+   {h:'External environment — CIIDE',b:'Five external factors hit costs and demand constantly: Competition (more rivals = price pressure), Interest rates (higher = consumers spend less), Incomes (higher = more demand for luxury), Demographics (ageing population = more demand for healthcare), Environmental issues (green pressure raises costs but attracts customers). In Paper 2 the case study always gives you clues — use them.'},
+  ]
+ },
+ terms:[
+  {n:'Profit',d:'Revenue minus total costs. The reward for risk-taking and primary objective of most private sector firms.'},
+  {n:'Limited liability',d:'Shareholders can only lose what they invested. Personal assets are protected if the business fails.'},
+  {n:'Unlimited liability',d:'The owner is personally responsible for ALL business debts. Applies to sole traders.'},
+  {n:'PLC',d:'Public Limited Company — can sell shares on the stock market. Must publish accounts.'},
+  {n:'Social enterprise',d:'Prioritises social or environmental objectives but uses commercial activity to fund them.'},
+  {n:'Mission statement',d:'A broad declaration of a business\'s core purpose and values — guides all strategic decisions.'},
+  {n:'Stakeholder',d:'Any individual or group affected by or with an interest in the decisions of a business.'},
+  {n:'Dividend',d:'Share of profits paid to shareholders. Higher profits means potential for higher dividends.'},
+  {n:'Market capitalisation',d:'Share price × number of shares. The total market value of a PLC.'},
+ ],
+ kps:['Objectives: profit, growth, survival, cash flow, social/ethical','Mission → Corporate objectives → Functional objectives → Strategy → Tactics','PLC = public shares on stock market. Ltd = private shares only.','External factors: Competition, Interest rates, Incomes, Demographics, Environment (CIIDE)','Profit = Revenue − Total Costs. Revenue = Price × Quantity.'],
+ chains:[
+  {title:'Business grows → issues shares',nodes:[{t:'Needs capital',c:'bg1'},{t:'Issues shares (PLC)',c:'bg1'},{t:'Ownership diluted',c:'bg7'},{t:'Dividends shared wider',c:'bg7'},{t:'Share price may fall short term',c:'bg2'}],eval:'Selling shares avoids debt but dilutes control. Founders may lose decision-making power — critical for family firms.',rw:'Amazon IPO 1997 — Bezos raised capital but diluted his stake. Short-term volatility, massive long-term growth.'},
+  {title:'New competitor enters market',nodes:[{t:'Competition rises',c:'bg2'},{t:'Market share falls',c:'bg2'},{t:'Price pressure rises',c:'bg4'},{t:'Margins squeezed',c:'bg2'},{t:'Profit falls',c:'bg2'}],eval:'A business with strong brand loyalty is far less affected. Porter: entry threat reduced by high barriers to entry.',rw:'Netflix vs Disney+/Prime — competition forced Netflix to add ad-supported tiers and cut prices.'},
+ ],
+ formulas:[{n:'Profit',eq:'Revenue − Total Costs'},{n:'Revenue',eq:'Price × Quantity'},{n:'Market capitalisation',eq:'Share Price × Shares'},{n:'Profit margin',eq:'(Profit ÷ Revenue) × 100'}],
+ mcqs:[
+  {q:'Revenue £500k, total costs £380k. Profit?',opts:['£120,000','£880,000','£380,000','£500,000'],ans:0,exp:'Profit = £500,000 − £380,000 = £120,000'},
+  {q:'Which best describes unlimited liability?',opts:['Personal assets protected','Personal assets can pay debts','Can borrow unlimited','Liability shared equally'],ans:1,exp:'Unlimited liability: owner personally responsible for ALL debts.'},
+  {q:'Which stakeholder prioritises job security most?',opts:['Shareholders','Employees','Creditors','Government'],ans:1,exp:'Employees want job security. Shareholders want profit.'},
+ ],
+ fills:[
+  {s:'A PLC can sell shares on the ___ market.',ans:'stock',hint:'publicly traded'},
+  {s:'Profit = Revenue minus ___ Costs.',ans:'total',hint:'fixed + variable'},
+  {s:'___ liability means owners only lose what they invested.',ans:'limited',hint:'opposite of unlimited'},
+ ],
+ written:[{marks:9,ctx:'Bolt is a sole trader running a small café. He is considering converting to a private limited company.',q:'Analyse the likely impact on Bolt\'s business of converting from a sole trader to a Ltd company. [9 marks]',ms:'Cover: limited liability protection, ability to raise capital, loss of sole control, more admin. Link to Bolt\'s personal financial risk as a café owner.'}],
+ calcs:[{q:'4,000 units at £25. Variable cost £12/unit, fixed costs £30,000. Calculate Revenue, Total Costs, Profit.',data:'Units: 4,000 | Price: £25 | VC/unit: £12 | FC: £30,000',ans:'Revenue = 4,000 × £25 = £100,000\nTVC = 4,000 × £12 = £48,000\nTC = £48,000 + £30,000 = £78,000\nProfit = £100,000 − £78,000 = £22,000'}]
+},
+
+{label:'T2: Leadership',short:'Leadership',
+ teacher:{
+  intro:'Leadership is not about personality — it is about matching your style to the situation. The biggest mistake students make is saying democratic is always best. It is not. An autocratic leader in a crisis saves the company. A democratic leader building an innovative team gets the best ideas. The key word the examiner wants: contingency — it depends on the situation.',
+  sections:[
+   {h:'The four leadership styles',b:'Autocratic: leader decides alone. Fast, consistent, but kills motivation in skilled staff. Works in: crisis, low-skilled work. Democratic: staff involved in decisions. Slower but generates buy-in. Works in: creative teams, skilled professionals. Paternalistic: consults but decides alone, acting in staff\'s best interests. Works in: family businesses. Laissez-faire: complete delegation. Only works with highly skilled, self-motivated experts like a research lab.'},
+   {h:'Decision trees — the calculation',b:'A decision tree compares options using expected value. Method: 1) Start from the right. 2) Multiply probability × financial outcome for each branch. 3) Add them = Expected Value (EV). 4) Subtract the cost = Net gain. 5) Choose highest net gain. Write every step clearly for full marks. EV = (prob × outcome) + (prob × outcome). Net gain = EV − cost.'},
+   {h:'Mendelow\'s matrix — stakeholder management',b:'Plot each stakeholder on power vs interest. High power, high interest (major shareholders) = manage closely. High power, low interest (government) = keep satisfied. Low power, high interest (local community) = keep informed. Low power, low interest = minimal effort. In the exam: justify which quadrant a stakeholder belongs in using the case study evidence.'},
+  ]
+ },
+ terms:[
+  {n:'Autocratic leadership',d:'Leader makes all decisions alone. Fast but demotivating. Best in crisis situations.'},
+  {n:'Democratic leadership',d:'Leader involves staff in decisions. Slower but improves motivation and uses collective knowledge.'},
+  {n:'Laissez-faire',d:'Leader delegates fully. Only works with highly skilled, motivated teams.'},
+  {n:'Paternalistic',d:'Consults but decides alone, acting in employees\' best interests. Benevolent autocracy.'},
+  {n:'Expected Value (EV)',d:'Probability × financial outcome. Used in decision trees to compare options.'},
+  {n:'Net gain',d:'Expected Value minus the cost of a decision.'},
+  {n:'Mendelow\'s matrix',d:'Plots stakeholders by power vs interest to decide how to manage each group.'},
+  {n:'Opportunity cost',d:'The value of the next best alternative foregone when a decision is made.'},
+  {n:'Tannenbaum-Schmidt',d:'Continuum from boss-centred (autocratic) to subordinate-centred (laissez-faire).'},
+ ],
+ kps:['EV = (prob × outcome) + (prob × outcome). Net gain = EV − cost.','Mendelow: High power/high interest = manage closely. High power/low interest = keep satisfied.','Scientific = data-driven, reduces risk. But data may be unreliable.','Intuitive = faster but subjective and biased.','Contingency theory: no single best leadership style — depends on situation.'],
+ chains:[
+  {title:'Autocratic style adopted in crisis',nodes:[{t:'Crisis occurs',c:'bg2'},{t:'Autocratic adopted',c:'bg2'},{t:'Decisions fast',c:'bg5'},{t:'Crisis resolved',c:'bg5'},{t:'BUT morale may suffer',c:'bg6'}],eval:'No single best leadership style. Autocratic works in emergencies. Democratic better for complex creative problems with skilled staff.',rw:'Steve Jobs — autocratic, rapid decisions, high staff turnover. Tim Cook adopted collaborative style post-Jobs.'},
+  {title:'Decision tree guides investment choice',nodes:[{t:'EV calculated',c:'bg2'},{t:'Cost subtracted',c:'bg4'},{t:'Net gain found',c:'bg5'},{t:'Highest net gain chosen',c:'bg5'},{t:'Scientific decision made',c:'bg2'}],eval:'Probabilities are estimates — if wrong, decision is wrong. Ignores qualitative factors. Best used alongside judgement.',rw:'Airlines use decision trees for route profitability — but COVID proved models cannot predict Black Swan events.'},
+ ],
+ formulas:[{n:'Expected Value',eq:'Probability × Outcome'},{n:'Net Gain',eq:'EV − Cost of Decision'}],
+ mcqs:[
+  {q:'Option A costs £20,000, EV = £65,000. Net gain?',opts:['£85,000','£45,000','£20,000','£65,000'],ans:1,exp:'Net gain = EV − Cost = £65,000 − £20,000 = £45,000'},
+  {q:'Manager makes all decisions alone. Which style?',opts:['Democratic','Laissez-faire','Autocratic','Paternalistic'],ans:2,exp:'Autocratic: all decisions by leader alone.'},
+  {q:'Mendelow: HIGH power, LOW interest stakeholders?',opts:['Manage closely','Keep informed','Keep satisfied','Minimal effort'],ans:2,exp:'High power, low interest = keep satisfied. They can disrupt if unhappy.'},
+ ],
+ fills:[
+  {s:'EV = ___ × financial outcome.',ans:'probability',hint:'likelihood of event'},
+  {s:'Tannenbaum-Schmidt: boss-centred to ___-centred.',ans:'subordinate',hint:'the workers'},
+  {s:'Mendelow plots power and ___.',ans:'interest',hint:'how much they care'},
+ ],
+ written:[{marks:9,ctx:'Priya leads software developers at a fast-growing tech startup using democratic leadership. She is considering switching to autocratic as the company scales.',q:'Analyse the likely impact of switching from democratic to autocratic leadership. [9 marks]',ms:'Marks for: reduced motivation in skilled staff (Herzberg — autonomy motivates), faster decisions, higher turnover risk, less innovation. Use Tannenbaum-Schmidt and contingency argument.'}],
+ calcs:[{q:'Option A: Cost £15k. Success (0.6) = £60k. Fail (0.4) = £5k.\nOption B: Cost £20k. Success (0.7) = £55k. Fail (0.3) = £8k.\nCalculate net gain for each. Which should the business choose?',data:'A: Cost £15k | 0.6→£60k | 0.4→£5k\nB: Cost £20k | 0.7→£55k | 0.3→£8k',ans:'A: EV = (0.6×60k)+(0.4×5k) = 36k+2k = £38k. Net gain = 38k−15k = £23,000\nB: EV = (0.7×55k)+(0.3×8k) = 38.5k+2.4k = £40.9k. Net gain = 40.9k−20k = £20,900\nChoose A — higher net gain of £23,000'}]
+},
+
+{label:'T3: Marketing',short:'Marketing',
+ teacher:{
+  intro:'Marketing is not just advertising. It is understanding what customers want, deciding who to target, and using every element of the mix to deliver it. The most important insight: a great product at the wrong price, sold in the wrong place, to the wrong people, will fail. All elements must work together.',
+  sections:[
+   {h:'Boston Matrix — portfolio management',b:'Stars (high share, high growth) — invest heavily, these are the future. Cash Cows (high share, low growth) — milk them for profit to fund everything else. Question Marks (low share, high growth) — risky, need a decision: invest to make Stars or cut? Dogs (low share, low growth) — harvest then drop. The key point: Cash Cows fund Stars. Without Cash Cows you cannot invest in your future.'},
+   {h:'Price elasticity — the key concept',b:'Elastic demand (PED > 1): customers very sensitive to price. Cut price → revenue rises significantly. This is typical where many substitutes exist. Inelastic demand (PED < 1): customers barely react. Raise price → revenue rises. This is the power of strong branding. Apple can charge £1,200 for a phone because demand is inelastic. Marketing implication: build your brand to make demand inelastic, then raise prices.'},
+   {h:'Ansoff Matrix — risk increases each step',b:'Market penetration (existing product, existing market) — lowest risk. Market development (existing product, new market) — e.g. Greggs into airports. Product development (new product, existing market) — e.g. Apple Watch for iPhone users. Diversification (new product, new market) — highest risk. No existing knowledge of either. Only justified if existing markets are declining.'},
+  ]
+ },
+ terms:[
+  {n:'Boston Matrix',d:'Stars (high share/growth), Cash Cows (high share/low growth), Question Marks, Dogs.'},
+  {n:'Price elasticity of demand',d:'Elastic (PED>1) = big response to price change. Inelastic (PED<1) = small response.'},
+  {n:'Product life cycle',d:'Introduction → Growth → Maturity → Decline. Extension strategies delay decline.'},
+  {n:'Market segmentation',d:'Dividing a market into groups — demographic, geographic, behavioural, income.'},
+  {n:'Ansoff Matrix',d:'Penetration (lowest risk), Market development, Product development, Diversification (highest risk).'},
+  {n:'USP',d:'Unique Selling Point — differentiates a product from competitors, justifying a premium price.'},
+  {n:'Penetration pricing',d:'Low price at launch to gain market share quickly.'},
+  {n:'Price skimming',d:'High price at launch for new/innovative products to maximise early revenue.'},
+  {n:'Market mapping',d:'Positioning map showing where products sit vs competitors on two axes (e.g. price vs quality).'},
+ ],
+ kps:['7Ps: Product, Price, Place, Promotion, People, Process, Physical environment — must be integrated.','PED > 1 = elastic: cut price → revenue rises. PED < 1 = inelastic: raise price → revenue rises.','Cash Cows fund Stars. Question Marks need investment decisions. Dogs: harvest or divest.','Primary research: costly, specific, up to date. Secondary: cheap, quick, may be outdated.','Ansoff: Penetration = lowest risk. Diversification = highest risk.'],
+ chains:[
+  {title:'Strong branding → price inelasticity',nodes:[{t:'Marketing spend rises',c:'bg3'},{t:'Brand recognition builds',c:'bg3'},{t:'Loyalty increases',c:'bg3'},{t:'Demand becomes inelastic',c:'bg5'},{t:'Premium price charged',c:'bg5'},{t:'Profit margin rises',c:'bg5'}],eval:'Branding takes years and significant spend. May not work in commodity markets where consumers only care about price.',rw:'Apple — despite £1,200+ prices, demand is highly inelastic. Customers queue overnight for new iPhones.'},
+  {title:'Product enters decline → extension strategy',nodes:[{t:'Sales declining',c:'bg6'},{t:'Decline stage of PLC',c:'bg6'},{t:'Extension strategy launched',c:'bg3'},{t:'New market or feature added',c:'bg3'},{t:'Sales revive',c:'bg3'},{t:'Product life extended',c:'bg5'}],eval:'Extension strategies cost money and may only delay the inevitable. At some point new product development is more effective.',rw:'Coca-Cola Zero, Diet Coke — extensions targeting health-conscious consumers. Revived declining full-sugar sales.'},
+ ],
+ formulas:[{n:'Market share',eq:'(Sales ÷ Total Market) × 100'},{n:'Market growth',eq:'((New−Old) ÷ Old) × 100'},{n:'PED',eq:'% Change Quantity ÷ % Change Price'}],
+ mcqs:[
+  {q:'High market share, low market growth. Which Boston Matrix?',opts:['Star','Cash Cow','Question Mark','Dog'],ans:1,exp:'Cash Cow = high share + low growth. Generates cash to fund Stars.'},
+  {q:'Price rises 10%, demand falls 25%. Demand is:',opts:['Inelastic','Unit elastic','Elastic','Income elastic'],ans:2,exp:'PED = 25÷10 = 2.5. Since >1, demand is price elastic.'},
+  {q:'Existing product, new market. Which Ansoff strategy?',opts:['Penetration','Diversification','Market development','Product development'],ans:2,exp:'Market development = existing product, new market.'},
+ ],
+ fills:[
+  {s:'In the Boston Matrix, high share + high growth = ___.',ans:'star',hint:'shining bright'},
+  {s:'Penetration pricing sets a ___ price to gain market share.',ans:'low',hint:'opposite of skimming'},
+  {s:'Highest risk Ansoff strategy is ___.',ans:'diversification',hint:'new product, new market'},
+ ],
+ written:[{marks:9,ctx:'GreenBottle sells refillable water bottles targeting students aged 18-25. It is considering targeting working professionals aged 25-45.',q:'Analyse the likely impact on GreenBottle of changing its target market segment. [9 marks]',ms:'Cover: different needs (professionals value quality/brand over price), adapt marketing mix (7Ps), shift positioning on market map, potential revenue increase, risk of losing student base, cost of new campaign. Apply Ansoff (market development) and segmentation theory.'}],
+ calcs:[{q:'Total market 2022: £8m. Total market 2023: £10m.\nBusiness A sales 2023: £2.5m. Business B: £3.2m. Business C: £1.8m.\nCalculate each market share and market growth.',data:'Market 2022: £8m | Market 2023: £10m\nA: £2.5m | B: £3.2m | C: £1.8m',ans:'A: (2.5÷10)×100 = 25%\nB: (3.2÷10)×100 = 32% ← highest\nC: (1.8÷10)×100 = 18%\nMarket growth = ((10−8)÷8)×100 = 25%'}]
+},
+
+{label:'T4: Operations',short:'Operations',
+ teacher:{
+  intro:'Operations is about how a business makes and delivers its product. The central challenge is efficiency — maximum output, minimum cost, while maintaining quality. Every operational decision involves a trade-off. Lower costs often means lower quality. Higher quality often means higher costs. The best businesses find ways to achieve both.',
+  sections:[
+   {h:'Capacity utilisation — why it matters',b:'Your fixed costs (rent, machinery, management) are the same whether you produce 1 unit or 10,000. So the more units you produce, the more fixed costs are spread — unit costs fall. A factory at 50% utilisation has much higher unit costs than one at 90%. This is why airlines obsess over load factor. However, running at 100% leaves no flexibility — you cannot respond to demand surges. Optimal is around 90%.'},
+   {h:'JIT and lean production — the Toyota story',b:'Toyota invented lean production out of necessity — no money to waste. Core idea: eliminate all waste (muda). Just in Time (JIT) = inventory arrives exactly when needed, eliminating storage costs entirely. Kaizen = continuous small improvements by all workers every day. Result: Toyota became the most efficient car manufacturer in the world. The risk: JIT requires completely reliable suppliers. During Covid, semiconductor shortages halted Toyota production globally — zero buffer stock.'},
+   {h:'Quality assurance vs quality control',b:'Quality control = checking products for defects at the END of production. Reactive — catches problems after wasting materials and labour. Quality assurance = building quality checks into every stage so defects cannot happen. Preventative. Quality assurance is superior because prevention is cheaper than cure. The goal: every employee is responsible for quality, not just a QC department at the end.'},
+  ]
+ },
+ terms:[
+  {n:'Capacity utilisation',d:'(Actual output ÷ Max output) × 100. High = efficient but inflexible. Low = wasteful.'},
+  {n:'Labour productivity',d:'Output per worker per period. Higher = lower unit costs = more competitive.'},
+  {n:'JIT (Just in Time)',d:'Inventory arrives only when needed. Eliminates holding costs but needs reliable suppliers.'},
+  {n:'Lean production',d:'Minimising all waste at every stage. Includes JIT, Kaizen, quality circles.'},
+  {n:'Quality assurance',d:'Building quality into every production stage — prevention-focused. Stops defects happening.'},
+  {n:'Quality control',d:'Checking for defects at end of production. Reactive — catches but does not prevent problems.'},
+  {n:'Buffer stock',d:'Minimum inventory kept to avoid running out during demand surges or supply delays.'},
+  {n:'Economies of scale',d:'As output rises, average costs fall. Technical, purchasing, managerial, financial economies.'},
+ ],
+ kps:['Unit cost = Total costs ÷ Output. Falls as capacity utilisation rises.','Optimal capacity utilisation ≈ 90%. 100% = no flexibility. Below 60% = serious problem.','JIT risk: one supply disruption halts entire production. No buffer stock.','Quality assurance > quality control — prevention is cheaper than cure.','Lean production: eliminate muda (waste) — time, materials, movement, labour.'],
+ chains:[
+  {title:'Capacity utilisation rises',nodes:[{t:'Output increases',c:'bg4'},{t:'Fixed costs spread over more units',c:'bg4'},{t:'Unit costs fall',c:'bg5'},{t:'Profit margin improves',c:'bg5'},{t:'More competitive on price',c:'bg5'}],eval:'100% capacity = no flexibility for demand spikes. Optimal ~90%. Depends on whether extra demand actually exists.',rw:'Ryanair targets 95%+ seat load factor on every flight — spreading fixed costs across near-every seat drives lowest unit costs in European aviation.'},
+  {title:'JIT adopted',nodes:[{t:'JIT introduced',c:'bg4'},{t:'Inventory holding costs eliminated',c:'bg5'},{t:'Working capital freed up',c:'bg5'},{t:'Waste reduced',c:'bg5'},{t:'BUT supply disruption → production halts',c:'bg2'}],eval:'JIT works brilliantly in stable conditions but is catastrophically fragile in disruption. Post-COVID many firms reversed JIT.',rw:'Toyota Production System — pioneered JIT. 2021 semiconductor shortage halted global production, exposing JIT fragility.'},
+ ],
+ formulas:[{n:'Capacity utilisation',eq:'(Actual Output ÷ Max Output) × 100'},{n:'Labour productivity',eq:'Output ÷ Workers'},{n:'Unit cost',eq:'Total Costs ÷ Output'}],
+ mcqs:[
+  {q:'Max capacity 10,000 units, produces 7,500. Utilisation?',opts:['75%','25%','133%','7,500'],ans:0,exp:'(7,500÷10,000)×100 = 75%'},
+  {q:'Which PREVENTS defects rather than detecting them?',opts:['Quality control','Benchmarking','Quality assurance','Lean production'],ans:2,exp:'Quality assurance builds quality into every stage — it prevents defects.'},
+  {q:'JIT is MOST at risk when:',opts:['Demand is high','A supplier fails to deliver','Productivity rises','Utilisation is low'],ans:1,exp:'JIT has zero buffer stock — supplier failure halts production immediately.'},
+ ],
+ fills:[
+  {s:'Labour productivity = output divided by number of ___.',ans:'workers',hint:'the human resource'},
+  {s:'JIT inventory arrives only when ___, eliminating storage costs.',ans:'needed',hint:'just in time'},
+  {s:'Quality ___ builds quality into every stage rather than checking at the end.',ans:'assurance',hint:'not control'},
+ ],
+ written:[{marks:9,ctx:'FastFurniture manufactures flat-pack furniture. It operates at 65% capacity utilisation and is considering introducing lean production including JIT.',q:'Analyse the likely impact on FastFurniture of introducing JIT production methods. [9 marks]',ms:'Marks for: reduced inventory costs, improved cash flow, reduced waste, BUT supplier dependence, production halt risk, IT coordination needed, staff training costs. Contextualise: 65% utilisation already suggests inefficiency — lean production highly relevant.'}],
+ calcs:[{q:'Output: 12,000 units. Workers: 40. Total costs: £180,000.\nThen output rises to 15,000, costs rise to £195,000, same workers.\nCalculate labour productivity and unit cost for both scenarios.',data:'Scenario A: 12,000 units | 40 workers | £180,000\nScenario B: 15,000 units | 40 workers | £195,000',ans:'A: Productivity = 12,000÷40 = 300 units/worker. Unit cost = £180,000÷12,000 = £15.00\nB: Productivity = 15,000÷40 = 375 units/worker. Unit cost = £195,000÷15,000 = £13.00\nUnit cost fell by £2 — higher output spread fixed costs more efficiently.'}]
+},
+
+{label:'T5: Finance',short:'Finance',
+ teacher:{
+  intro:'Finance is the language of business. The most important distinction in this entire topic — one that trips students up constantly — is the difference between profit and cash flow. A business can be making a profit on paper and still run out of cash and collapse. This is not theoretical — it has destroyed thousands of profitable businesses.',
+  sections:[
+   {h:'Break-even — the most important calculation',b:'Break-even is the minimum units needed to cover all costs. Chain: Contribution per unit = Selling price − Variable cost per unit. Break-even output = Fixed costs ÷ Contribution per unit. Once past break-even, every additional unit generates profit equal to the contribution per unit. Margin of safety = actual output − break-even output. Large margin = financially stable. Small margin = any downturn is dangerous. In Paper 2 they will ALWAYS give you the numbers — you just need the formula chain.'},
+   {h:'Cash flow vs profit — understand this cold',b:'Profit is recorded when a sale is made, regardless of when cash arrives. Cash flow is actual money in the bank. A furniture firm sells £500k of sofas in January but customers pay in 60 days. Meanwhile workers and suppliers need paying in February. Cash crisis — despite being profitable. This is caused by long receivables days. Solutions: chase debtors faster, negotiate longer payment terms with suppliers, use overdraft for short-term gaps. Carillion collapsed 2018 — profitable on paper, cash flow destroyed them.'},
+   {h:'Sources of finance — matching to need',b:'Short-term needs (temporary cash gap, buying stock): overdraft, trade credit, debt factoring. Long-term investment (machinery, expansion): bank loan, share issue, retained profit, venture capital. Equity finance (shares) = no interest but give up ownership. Debt finance (loans) = keep ownership but pay interest regardless of profit. For startups with no track record: crowdfunding. For high-growth startups needing large sums: venture capital in exchange for equity stake.'},
+  ]
+ },
+ terms:[
+  {n:'Break-even output',d:'Fixed Costs ÷ Contribution per unit. The output level where revenue = total costs.'},
+  {n:'Contribution per unit',d:'Selling price − variable cost per unit. What each unit contributes toward fixed costs then profit.'},
+  {n:'Margin of safety',d:'Actual output − break-even output. How far sales can fall before losses begin.'},
+  {n:'Gearing',d:'(Long-term debt ÷ Capital employed) × 100. High gearing = high financial risk.'},
+  {n:'Variance analysis',d:'Actual vs budgeted figures. Favourable = better than expected. Adverse = worse than expected.'},
+  {n:'Gross profit margin',d:'(Gross Profit ÷ Revenue) × 100. Production efficiency before overheads.'},
+  {n:'Operating profit margin',d:'(Operating Profit ÷ Revenue) × 100. Includes overheads — better measure of trading efficiency.'},
+  {n:'Venture capital',d:'Equity finance for high-risk startups. Investor takes an ownership stake in return for large sums.'},
+  {n:'Cash flow vs profit',d:'Cash flow = actual money moving. Profit = revenue minus costs. Profitable businesses can still run out of cash.'},
+ ],
+ kps:['Break-even = FC ÷ Contribution per unit. Contribution = Price − VC per unit.','Cash flow ≠ Profit. Timing of payments creates the danger.','Margin of safety = Actual output − Break-even output.','Adverse variance = worse than budgeted. Favourable = better than budgeted.','Gearing over 50% = highly geared = dangerous if interest rates rise.'],
+ chains:[
+  {title:'Fixed costs rise → break-even rises',nodes:[{t:'Fixed costs rise',c:'bg6'},{t:'Break-even output rises',c:'bg2'},{t:'More units needed to cover costs',c:'bg2'},{t:'Margin of safety shrinks',c:'bg2'},{t:'Risk of loss increases',c:'bg2'}],eval:'Impact depends on how close to break-even the business already is. A large margin of safety means a FC rise is manageable. Thin margin = very serious.',rw:'Post-COVID rent rises hit small London restaurants hardest — those near break-even were forced to close. Large chains with stronger margins survived.'},
+  {title:'Cash flow crisis',nodes:[{t:'Customers delay payment',c:'bg6'},{t:'Inflows slow down',c:'bg2'},{t:'Outflows continue',c:'bg2'},{t:'Cash deficit',c:'bg2'},{t:'Overdraft needed',c:'bg6'},{t:'Interest costs rise',c:'bg2'}],eval:'A business can be profitable but still fail from cash flow. Key: profit is recorded when sale is made; cash arrives later. Seasonal businesses especially vulnerable.',rw:'Carillion 2018 — technically profitable but customers took months to pay while wages and materials needed upfront. Collapsed.'},
+ ],
+ formulas:[{n:'Break-even output',eq:'FC ÷ Contribution per unit'},{n:'Contribution per unit',eq:'Price − Variable Cost per unit'},{n:'Margin of safety',eq:'Actual Output − Break-even Output'},{n:'Total contribution',eq:'Contribution per unit × Output'},{n:'Gross profit margin',eq:'(Gross Profit ÷ Revenue) × 100'},{n:'Operating profit margin',eq:'(Op Profit ÷ Revenue) × 100'},{n:'Gearing',eq:'(LT Debt ÷ Capital Employed) × 100'}],
+ mcqs:[
+  {q:'Fixed costs £40,000. Price £20, variable cost £12. Break-even?',opts:['2,000','5,000','3,333','8,000'],ans:1,exp:'Contribution = £20−£12 = £8. Break-even = £40,000÷£8 = 5,000 units.'},
+  {q:'Budgeted costs £50,000, actual costs £57,000. Variance is:',opts:['Favourable £7k','Adverse £7k','Favourable £50k','Adverse £50k'],ans:1,exp:'Actual costs exceed budget = adverse variance. Costs higher than planned.'},
+  {q:'Which source does NOT require interest payments?',opts:['Bank loan','Overdraft','Share capital','Debenture'],ans:2,exp:'Share capital = equity. Shareholders receive dividends only if profit is made.'},
+ ],
+ fills:[
+  {s:'Break-even = Fixed Costs divided by ___ per unit.',ans:'contribution',hint:'price minus variable cost'},
+  {s:'When actual revenue exceeds budgeted revenue, variance is ___.',ans:'favourable',hint:'better than expected'},
+  {s:'Gearing over ___% is considered highly geared and risky.',ans:'50',hint:'the halfway point'},
+ ],
+ written:[{marks:9,ctx:'SunCraft makes handmade candles. Revenue £80,000, variable costs £32,000, fixed costs £35,000. It is considering a £20,000 bank loan to expand production.',q:'Analyse the financial risks to SunCraft of taking out a £20,000 bank loan. [9 marks]',ms:'Marks for: interest increases fixed costs → break-even rises → margin of safety narrows, risk if expansion fails, gearing increases, vulnerable to interest rate rises. Strong answers calculate current profit (£13,000) and contextualise the risk.'}],
+ calcs:[{q:'Price: £45. Variable cost: £18/unit. Fixed costs: £81,000. Current output: 4,500 units.\nCalculate: (a) Contribution/unit (b) Break-even (c) Margin of safety (d) Profit',data:'Price: £45 | VC: £18 | FC: £81,000 | Output: 4,500',ans:'(a) Contribution = £45−£18 = £27\n(b) Break-even = £81,000÷£27 = 3,000 units\n(c) Margin of safety = 4,500−3,000 = 1,500 units\n(d) Total contribution = 4,500×£27 = £121,500\nProfit = £121,500−£81,000 = £40,500'}]
+},
+
+{label:'T6: HR',short:'HR',
+ teacher:{
+  intro:'People are what make businesses work — or fail. The HR topic is fundamentally about one question: how do you get the best out of people? Motivation theory answers this. Structure theory answers how to organise people. The exam loves applying motivation theory to real business situations — so know Taylor, Maslow and Herzberg well enough to say which one applies and why.',
+  sections:[
+   {h:'Three motivation theories — know the differences',b:'Taylor (Scientific Management): workers motivated purely by money. Break jobs into simple tasks, pay piece-rate, monitor tightly. Works in repetitive manufacturing. Fails when workers need to think or create. Maslow Hierarchy: five levels of need from physiological up to self-actualisation. Must satisfy lower needs before higher ones motivate. Herzberg Two-Factor: the critical insight is that things preventing dissatisfaction (hygiene factors: pay, conditions) are completely different from things that actually motivate (motivators: achievement, recognition, responsibility). Simply paying someone more does NOT motivate — it just stops them being unhappy.'},
+   {h:'Tall vs flat organisational structure',b:'Tall structure: many management layers, narrow span of control. Slow communication, distorted messages, but close supervision and clear career paths. Flat structure: few layers, wide span of control. Faster communication, more employee autonomy, lower costs, but managers can be overloaded. Delayering means removing middle management layers — saves salary costs and speeds decisions but risks overloading managers and demotivating removed staff. Modern trend: flatter structures driven by technology reducing need for middle managers.'},
+   {h:'Hard vs soft HRM',b:'Hard HRM: treats employees as a resource to be managed efficiently — like machinery. Focus on headcount, cost control, productivity metrics. Piece-rate, tight monitoring. Soft HRM: treats employees as the most valuable asset. Focus on training, development, motivation, culture. The business case: motivated, skilled, loyal employees are more productive, deliver better service, and stay longer — reducing costly turnover. John Lewis Partnership gives employees profit shares — a famous UK soft HRM example.'},
+  ]
+ },
+ terms:[
+  {n:'Taylor',d:'Scientific Management: motivation = pay only. Piece-rate, simple tasks, tight monitoring. Efficient but dehumanising.'},
+  {n:'Maslow hierarchy',d:'5 needs: physiological → safety → social → esteem → self-actualisation. Must satisfy lower first.'},
+  {n:'Herzberg two-factor',d:'Hygiene factors (pay, conditions) prevent dissatisfaction. Motivators (achievement, recognition) actually motivate.'},
+  {n:'Span of control',d:'Number of subordinates directly managed by one manager. Wide = flat. Narrow = tall.'},
+  {n:'Delayering',d:'Removing management layers. Cuts costs but widens span of control, risking manager overload.'},
+  {n:'Labour turnover',d:'(Leavers ÷ Average workforce) × 100. High = costly recruitment, training, productivity losses.'},
+  {n:'Piece rate',d:'Pay per unit produced. Links pay to output. Risk: quality may suffer as workers rush.'},
+  {n:'Soft HRM',d:'Treats staff as most valuable asset — invest in training, motivation, development.'},
+  {n:'Hard HRM',d:'Treats staff as a resource to manage efficiently — cost control, headcount focus.'},
+ ],
+ kps:['Herzberg: pay is a HYGIENE factor — prevents dissatisfaction but does NOT motivate.','Maslow: lower needs (pay, safety) must be met before higher needs (esteem, self-actualisation) motivate.','Taylor: financial motivation only. Piece-rate. Works in manufacturing, limited modern relevance.','Flat = wide span, fast communication, low cost, autonomous workers.','Labour turnover = (Leavers ÷ Avg workforce) × 100.'],
+ chains:[
+  {title:'Low motivation → profit falls',nodes:[{t:'Motivation falls',c:'bg6'},{t:'Effort declines',c:'bg2'},{t:'Productivity falls',c:'bg2'},{t:'Unit costs rise',c:'bg2'},{t:'Profit margin falls',c:'bg2'},{t:'Competitiveness threatened',c:'bg2'}],eval:'Herzberg: simply raising pay may not fix motivation if intrinsic motivators are absent. Must identify the root cause: hygiene factor or motivator issue?',rw:'Zappos invests heavily in workplace culture — free lunches, employee empowerment. Result: very low staff turnover, exceptional customer service.'},
+  {title:'Delayering the structure',nodes:[{t:'Management layers removed',c:'bg6'},{t:'Wage costs fall',c:'bg5'},{t:'Communication faster',c:'bg5'},{t:'BUT span of control widens',c:'bg4'},{t:'Managers overloaded',c:'bg2'},{t:'Risk of poor decisions',c:'bg2'}],eval:'Short-term savings vs long-term risk. Remaining employees may feel insecure (Maslow — safety needs threatened). Depends on whether managers can cope.',rw:'Unilever delayered in 2020 — cut costs and sped up decisions. Saved £1bn but created significant internal uncertainty.'},
+ ],
+ formulas:[{n:'Labour turnover',eq:'(Leavers ÷ Avg Workforce) × 100'},{n:'Labour productivity',eq:'Output ÷ Workers'},{n:'Labour cost per unit',eq:'Total Labour Costs ÷ Output'},{n:'Employee costs %',eq:'(Labour Costs ÷ Revenue) × 100'}],
+ mcqs:[
+  {q:'Herzberg: which is a MOTIVATOR (not hygiene factor)?',opts:['Company car','Safe conditions','Recognition for achievement','Basic salary'],ans:2,exp:'Motivators: achievement, recognition, responsibility, advancement. Hygiene: pay, conditions, security.'},
+  {q:'200 employees, 30 leave during the year. Labour turnover?',opts:['15%','30%','6.7%','200%'],ans:0,exp:'(30÷200)×100 = 15%'},
+  {q:'Best structure for fast decisions and employee empowerment?',opts:['Tall','Flat','Matrix','Hierarchical'],ans:1,exp:'Flat: fewer layers, wider spans, faster decisions, more autonomy.'},
+ ],
+ fills:[
+  {s:'Herzberg: pay is a ___ factor — prevents dissatisfaction but does not motivate.',ans:'hygiene',hint:'cleaning metaphor'},
+  {s:'Labour turnover = (Leavers ÷ Average Workforce) × ___.',ans:'100',hint:'to make a percentage'},
+  {s:'___ HRM treats employees as the most valuable asset.',ans:'soft',hint:'opposite of hard'},
+ ],
+ written:[{marks:9,ctx:'CallRight is a call centre with 500 employees and 40% annual staff turnover. Management uses piece-rate pay and close supervision.',q:'Analyse the likely impact of replacing piece-rate pay with a salary plus performance-related bonus. [9 marks]',ms:'Marks for: Herzberg — piece-rate is hygiene factor only; salary + PRP could address esteem needs; reduced rushing → better quality; costs may rise; motivation impact depends on achievability of bonuses; link high turnover to current approach failing.'}],
+ calcs:[{q:'150 workers, 24 left last year. Labour costs: £2,400,000. Output: 600,000 units. Revenue: £6,000,000.\nCalculate: (a) Labour turnover (b) Labour productivity (c) Labour cost per unit (d) Employee costs as % of turnover.',data:'Workers: 150 | Leavers: 24 | Labour costs: £2.4m | Output: 600k | Revenue: £6m',ans:'(a) (24÷150)×100 = 16%\n(b) 600,000÷150 = 4,000 units/worker\n(c) £2,400,000÷600,000 = £4.00/unit\n(d) (£2.4m÷£6m)×100 = 40%'}]
+},
+
+{label:'T7: Strategy',short:'Strategy',
+ teacher:{
+  intro:'Strategic analysis is about understanding your position honestly before deciding where to go. SWOT, financial ratios, Porter\'s five forces, investment appraisal — all serve the same purpose: giving you an evidence-based picture of the business and its environment so strategy is grounded in reality, not wishful thinking.',
+  sections:[
+   {h:'Financial ratios — the four you must know',b:'ROCE = (Operating profit ÷ Capital employed) × 100. Should exceed the interest rate on borrowing. Current ratio = Current assets ÷ Current liabilities. Ideal 1.5-2:1. Below 1 = liquidity crisis. Gearing = (Long-term debt ÷ Capital employed) × 100. Above 50% = highly geared = vulnerable to interest rate rises. Efficiency ratios: Receivables days (how long customers take to pay), Payables days (how long you take to pay), Inventory turnover (how quickly stock is sold).'},
+   {h:'Investment appraisal — three methods',b:'Payback: how many years to recover initial investment. Simple but ignores time value of money. ARR: (Average annual profit ÷ Initial investment) × 100. Easy to compare but ignores timing. NPV: discounts future cash flows to today\'s value using discount factors. Positive NPV = investment adds value. Most sophisticated but relies on accurate forecasts. In the exam: calculate ALL THREE then evaluate which method best suits the business\'s situation.'},
+   {h:'Porter\'s five forces',b:'Threat of new entrants — high barriers protect existing players. Buyer power — many choices = customers can force prices down. Supplier power — few alternatives = suppliers charge more. Substitute threat — easy switching limits pricing power. Competitive rivalry — intense competition drives prices down and costs up. A business should choose industries with the most favourable force profile.'},
+  ]
+ },
+ terms:[
+  {n:'ROCE',d:'(Operating Profit ÷ Capital Employed) × 100. Should exceed cost of borrowing.'},
+  {n:'Current ratio',d:'Current Assets ÷ Current Liabilities. Ideal 1.5-2:1. Below 1 = liquidity crisis.'},
+  {n:'Gearing ratio',d:'(Long-term Debt ÷ Capital Employed) × 100. Above 50% = highly geared = high risk.'},
+  {n:'Porter\'s five forces',d:'Entry threat, buyer power, supplier power, rivalry, substitute threat.'},
+  {n:'Payback period',d:'Time to recover initial investment. Simple but ignores time value of money.'},
+  {n:'ARR',d:'(Avg Annual Profit ÷ Initial Investment) × 100. Easy comparison but ignores timing.'},
+  {n:'NPV',d:'Present value of future cash flows minus initial investment. Positive = invest.'},
+  {n:'SWOT',d:'Internal: Strengths, Weaknesses. External: Opportunities, Threats.'},
+ ],
+ kps:['ROCE should exceed interest rate on borrowing. Below = debt is destroying value.','Current ratio below 1 = cannot cover short-term debts.','Gearing above 50% = highly geared = vulnerable to interest rate rises.','NPV is most sophisticated — accounts for time value of money using discount factors.','Payback = simple, good for risk-averse businesses. ARR = easy % comparison.'],
+ chains:[
+  {title:'Interest rates rise → highly geared business suffers',nodes:[{t:'Interest rates rise',c:'bg7'},{t:'Debt repayment costs rise',c:'bg2'},{t:'Fixed costs increase',c:'bg2'},{t:'Operating profit falls',c:'bg2'},{t:'ROCE deteriorates',c:'bg2'},{t:'Investor confidence falls',c:'bg2'}],eval:'Only affects leveraged (highly geared) businesses. Debt-free company is immune. Gearing above 50% is the danger zone.',rw:'Thames Water — gearing over 80%. Rising UK interest rates 2022-23 dramatically increased debt servicing costs, pushing it toward financial crisis.'},
+ ],
+ formulas:[{n:'ROCE',eq:'(Op Profit ÷ Capital Employed) × 100'},{n:'Current ratio',eq:'Current Assets ÷ Current Liabilities'},{n:'Gearing',eq:'(LT Debt ÷ Capital Employed) × 100'},{n:'Payback',eq:'Investment ÷ Annual Net Cash Flow'},{n:'ARR',eq:'(Avg Annual Profit ÷ Investment) × 100'},{n:'Receivables days',eq:'(Receivables ÷ Revenue) × 365'},{n:'Payables days',eq:'(Payables ÷ Cost of Sales) × 365'}],
+ mcqs:[
+  {q:'Op profit £80,000, capital employed £500,000. ROCE?',opts:['16%','6.25%','8%','62.5%'],ans:0,exp:'(£80,000÷£500,000)×100 = 16%'},
+  {q:'Investment £100,000, net cash flow £25,000/year. Payback?',opts:['2 years','4 years','5 years','2.5 years'],ans:1,exp:'£100,000÷£25,000 = 4 years'},
+  {q:'Which Porter force INCREASES industry profitability?',opts:['High buyer power','Low barriers to entry','Strong brand reducing substitute threat','Many substitute products'],ans:2,exp:'Strong brand loyalty reduces substitute threat — supports higher prices and profits.'},
+ ],
+ fills:[
+  {s:'Current ratio below ___ suggests a liquidity crisis.',ans:'1',hint:'assets equal liabilities'},
+  {s:'NPV uses ___ factors to adjust future cash flows.',ans:'discount',hint:'making future money worth less'},
+  {s:'ROCE should exceed the ___ rate on borrowing.',ans:'interest',hint:'the cost of debt'},
+ ],
+ written:[{marks:9,ctx:'HydroTech is considering a £200,000 investment in new equipment. Cash flows: £60,000/year for 5 years. Current ROCE 18%, borrowing rate 7%.',q:'Analyse whether HydroTech should proceed with this investment. [9 marks]',ms:'Calculate payback (3.33 years), ARR: total profit = £300k-£200k=£100k, avg = £20k, ARR=10% (below ROCE 18% — concerning). Evaluate non-financial factors and 5-year forecast uncertainty.'}],
+ calcs:[{q:'Operating profit: £90,000. Capital employed: £600,000. LT debt: £240,000. Current assets: £85,000. Current liabilities: £50,000.\nCalculate ROCE, current ratio, gearing and comment on each.',data:'Op profit: £90k | Capital employed: £600k\nLT debt: £240k | CA: £85k | CL: £50k',ans:'ROCE = (90÷600)×100 = 15% — reasonable if above borrowing rate\nCurrent ratio = 85÷50 = 1.7:1 — healthy (1.5-2:1 range)\nGearing = (240÷600)×100 = 40% — moderate, below 50% danger zone\nOverall: financially stable, good liquidity, manageable debt.'}]
+},
+
+{label:'T8: Direction',short:'Direction',
+ teacher:{
+  intro:'Choosing strategic direction means deciding what markets to compete in and how to compete. Two frameworks dominate: Ansoff for deciding what to offer to which markets, and Porter\'s Generic Strategies for deciding how to compete. Key evaluative point: the chosen strategy must match the business\'s resources, capabilities and competitive position.',
+  sections:[
+   {h:'Ansoff — risk increases as you move away from what you know',b:'Market penetration: sell more of existing products to existing customers. Lowest risk — you know both. Tactics: lower prices, more promotion, loyalty schemes. Market development: existing product to new market (new geography or segment). Medium risk — product proven, market unknown. Product development: new products for existing market. Medium-high risk. Diversification: new product, new market. Highest risk — no existing knowledge of either. Only justified if existing markets are declining.'},
+   {h:'Porter\'s generic strategies',b:'Cost leadership: be the lowest cost producer. Compete on price. Requires massive scale and ruthless efficiency. Ryanair is the textbook example. Differentiation: offer something unique customers pay a premium for. Apple, Dyson, Rolex. Focus: target a narrow niche — either cost focus or differentiation focus. Critical warning — stuck in the middle: trying to be both low cost AND differentiated simultaneously achieves neither. Pick one and commit.'},
+  ]
+ },
+ terms:[
+  {n:'Market penetration',d:'Sell more existing products to existing markets. Lowest risk Ansoff strategy.'},
+  {n:'Diversification',d:'New products in new markets. Highest risk — no knowledge of either dimension.'},
+  {n:'Cost leadership',d:'Being lowest cost producer in industry. Compete on price. Requires scale and efficiency.'},
+  {n:'Differentiation',d:'Making a product unique so customers pay a premium — builds inelastic demand.'},
+  {n:'Focus strategy',d:'Targeting a narrow niche with either cost or differentiation advantage.'},
+  {n:'Competitive advantage',d:'Feature allowing a business to outperform competitors sustainably.'},
+ ],
+ kps:['Ansoff risk: Penetration < Market Dev < Product Dev < Diversification.','Porter: stuck in the middle = trying to be both low cost AND differentiated = fails at both.','Differentiation → brand loyalty → inelastic demand → premium price → higher margin.','Cost leadership requires scale, efficiency, tight cost control — e.g. Ryanair.','Competitive advantage must be sustainable: patents, deep brand, culture.'],
+ chains:[
+  {title:'Differentiation → competitive advantage',nodes:[{t:'Unique features developed',c:'bg8'},{t:'USP established',c:'bg8'},{t:'Brand loyalty grows',c:'bg8'},{t:'Demand becomes inelastic',c:'bg5'},{t:'Premium price charged',c:'bg5'},{t:'Higher margin per unit',c:'bg5'},{t:'Sustainable advantage',c:'bg5'}],eval:'Differentiation advantage erodes if competitors replicate the USP. Must continuously innovate. Patents protect differentiation for a defined period.',rw:'Dyson — patented cyclone technology, premium brand. Charges 2-3x competitors\' prices. Strong R&D pipeline maintains advantage.'},
+ ],
+ formulas:[{n:'Market share',eq:'(Business Sales ÷ Total Market) × 100'},{n:'Revenue growth',eq:'((New−Old) ÷ Old) × 100'}],
+ mcqs:[
+  {q:'Existing products sold in a new geographical market. Which Ansoff strategy?',opts:['Penetration','Product development','Diversification','Market development'],ans:3,exp:'Market development = existing products, new markets.'},
+  {q:'Porter\'s "stuck in the middle" means:',opts:['Dominates a niche','Both cost leader AND differentiated','Sells in one market only','No competitive advantage'],ans:1,exp:'Stuck in the middle = attempting both cost leadership and differentiation. Achieves neither.'},
+  {q:'Most appropriate strategy for a declining market with limited cash?',opts:['Diversification','Market penetration','Market development','Hold strategy'],ans:1,exp:'Market penetration = lowest risk and lowest cost. Best for cash-strapped business.'},
+ ],
+ fills:[
+  {s:'Porter\'s three strategies: cost leadership, differentiation, and ___.',ans:'focus',hint:'targeting a niche'},
+  {s:'New product, new market = ___ in Ansoff.',ans:'diversification',hint:'spreading into unknown territory'},
+  {s:'Competitive advantage is sustainable if it is difficult for competitors to ___ it.',ans:'copy',hint:'imitate'},
+ ],
+ written:[{marks:9,ctx:'FreshBite is a UK meal-kit company competing against HelloFresh and Gousto. It is considering differentiation vs cost leadership strategy.',q:'Analyse the advantages and disadvantages of FreshBite pursuing a differentiation strategy. [9 marks]',ms:'Marks for: brand loyalty → inelastic demand → premium price → higher margin. BUT: requires ongoing innovation investment, HelloFresh has cost advantage through scale, FreshBite as smaller player may succeed in niche differentiation. Evaluate Porter\'s stuck in the middle risk.'}],
+ calcs:[{q:'FreshBite revenue: Year 1 £4.2m, Year 2 £5.7m.\nMarket size: Year 1 £280m, Year 2 £350m.\nCalculate: (a) Revenue growth % (b) Market share both years (c) Was FreshBite growing faster than market?',data:'Revenue Y1: £4.2m | Y2: £5.7m\nMarket Y1: £280m | Y2: £350m',ans:'(a) Revenue growth = ((5.7-4.2)÷4.2)×100 = 35.7%\n(b) Y1 share = (4.2÷280)×100 = 1.5%\nY2 share = (5.7÷350)×100 = 1.63%\n(c) Market growth = ((350-280)÷280)×100 = 25%\nFreshBite grew at 35.7% vs market 25% → gaining market share ✓'}]
+},
+
+{label:'T9: Methods',short:'Methods',
+ teacher:{
+  intro:'Once direction is chosen, a business must decide how to pursue it. The main strategic methods are: growing the business, innovating, going global, and using digital technology. The theme running through all: speed and scale vs risk and control.',
+  sections:[
+   {h:'Organic vs external growth',b:'Organic growth: growing from within — more sales, more locations, reinvesting profits. Slower but lower risk, full control retained, culture preserved, no integration costs. External growth: mergers, takeovers, joint ventures, franchising. Much faster but risks: cultural clashes, integration costs, overpaying for acquisitions, regulatory scrutiny. Synergy = the combined business generates more value than both parts separately (2+2=5). Reality: over half of major acquisitions destroy value.'},
+   {h:'Types of integration',b:'Horizontal integration: merging with a competitor at the same stage. Creates economies of scale and reduces competition. Vertical backward: acquiring a supplier — secures supply, controls costs. Vertical forward: acquiring distribution channel. Conglomerate: merging with an unrelated business — diversifies risk. Overtrading: growing too fast without sufficient working capital — profitable but cash-starved.'},
+   {h:'Going global — methods of entry',b:'Export: lowest risk, sell from home, no overseas investment. Licensing: allow a foreign firm to produce your product for a fee. Joint venture: partner with local firm who knows the market. Direct investment: build or buy own operations overseas. Highest risk but highest control and return. The challenge of global operations: standardisation (same product everywhere — efficient) vs local responsiveness (adapting to local tastes — more effective but costly).'},
+  ]
+ },
+ terms:[
+  {n:'Organic growth',d:'Growing internally — more sales, new branches, reinvesting profits. Slower but lower risk.'},
+  {n:'External growth',d:'Growth via mergers, takeovers, joint ventures or franchising. Faster but riskier.'},
+  {n:'Horizontal integration',d:'Merging with a competitor in the same industry at the same stage.'},
+  {n:'Backward vertical integration',d:'Acquiring a supplier. Secures supply chain and controls input costs.'},
+  {n:'Forward vertical integration',d:'Acquiring a distribution channel or retailer.'},
+  {n:'Synergy',d:'The merged business generates more value than the sum of its parts. The 2+2=5 effect.'},
+  {n:'Overtrading',d:'Growing too fast without sufficient working capital — profitable but cash-starved.'},
+  {n:'Kaizen',d:'Continuous improvement — small incremental changes involving all employees at all levels.'},
+  {n:'Franchising',d:'Granting others the right to use your brand and model for a fee. Low-risk expansion.'},
+ ],
+ kps:['Organic = slower, lower risk, retains control. External = faster, higher risk, integration challenges.','Horizontal integration = economies of scale + reduced competition.','JV reduces risk by partnering with local firm who knows the market.','Overtrading: profitable but cash-starved — very common exam scenario.','Kaizen = continuous improvement. Not a big bang — a constant cultural mindset.'],
+ chains:[
+  {title:'Horizontal merger → economies of scale',nodes:[{t:'Two competitors merge',c:'bg9'},{t:'Combined output rises',c:'bg9'},{t:'Purchasing economies',c:'bg9'},{t:'Technical economies',c:'bg9'},{t:'Unit costs fall',c:'bg9'},{t:'Competitive advantage',c:'bg5'}],eval:'Merger may create diseconomies of scale if too large. Also faces competition authority scrutiny if creating dominant position.',rw:'Tesco acquiring Booker (2017) — achieved purchasing economies and entered food service market. CMA approved after scrutiny.'},
+ ],
+ formulas:[{n:'Revenue growth',eq:'((New−Old) ÷ Old) × 100'},{n:'ARR',eq:'(Avg Annual Profit ÷ Investment) × 100'}],
+ mcqs:[
+  {q:'Car manufacturer buys a steel supplier. This is:',opts:['Horizontal integration','Forward vertical','Backward vertical','Conglomerate'],ans:2,exp:'Backward vertical = acquiring a supplier (earlier in supply chain).'},
+  {q:'Disadvantage of organic vs external growth?',opts:['Higher cultural clash risk','Loss of management control','Much slower growth','Harder to access finance'],ans:2,exp:'Organic growth is significantly slower — building market share takes years. Acquisition can double size overnight.'},
+  {q:'Kaizen is best described as:',opts:['One-off innovation investment','Continuous small improvements by all staff','Japanese quality control only','Automating production'],ans:1,exp:'Kaizen = continuous incremental improvement by all employees at all levels.'},
+ ],
+ fills:[
+  {s:'Acquiring a competitor in the same industry is ___ integration.',ans:'horizontal',hint:'same level, same industry'},
+  {s:'Growing too fast without working capital is called ___.',ans:'overtrading',hint:'doing too much too fast'},
+  {s:'In franchising the franchisee pays a fee to the ___.',ans:'franchisor',hint:'who owns the original brand'},
+ ],
+ written:[{marks:9,ctx:'SpeedCar is a UK taxi firm considering international expansion via (a) franchising or (b) direct investment overseas.',q:'Analyse the advantages to SpeedCar of using franchising rather than direct investment to expand internationally. [9 marks]',ms:'Marks for: lower financial risk (franchisee invests own capital), faster expansion, local knowledge of franchisee, royalty income. BUT: brand control lost, franchisee may not uphold standards, profit share reduces margins. Evaluate vs SpeedCar\'s likely limited capital for direct investment.'}],
+ calcs:[{q:'Investment £500,000. Cash flows: Y1 £80k, Y2 £120k, Y3 £150k, Y4 £180k, Y5 £200k.\nCalculate: (a) Payback (b) Total profit (c) ARR',data:'Investment: £500,000\nY1: £80k | Y2: £120k | Y3: £150k | Y4: £180k | Y5: £200k',ans:'(a) Cumulative: Y1=80k, Y2=200k, Y3=350k, Y4=530k\nPayback in Y4: need £150k more after Y3. 150÷180 = 0.83 years\nPayback = 3.83 years (3 years 10 months)\n(b) Total inflows = £730k. Profit = £730k−£500k = £230,000\n(c) Avg annual profit = £230k÷5 = £46k\nARR = (46÷500)×100 = 9.2%'}]
+},
+
+{label:'T10: Change',short:'Change',
+ teacher:{
+  intro:'Strategic change is arguably the hardest thing for any organisation to do well. Change threatens people — their jobs, status, routines, relationships. Even when change is obviously necessary, humans resist it. Understanding why people resist and how to overcome that resistance is the core of this topic.',
+  sections:[
+   {h:'Lewin\'s force field analysis',b:'Any situation is held in place by two sets of forces: driving forces (pushing for change) and restraining forces (pushing against). For change to happen, driving forces must outweigh restraining forces. A manager can do this two ways: add more driving forces (create urgency, set ambitious targets) OR reduce restraining forces (address fears, provide training, communicate clearly). Lewin argued that reducing restraining forces is usually more effective — adding pressure without reducing fear just increases conflict.'},
+   {h:'Kotter and Schlesinger — resistance to change',b:'Four reasons for resistance: self-interest (fear of job losses), misunderstanding (fear of the unknown), different assessment of need for change, low tolerance for change. Six methods to overcome: education and communication (explain why), participation (involve staff in planning), facilitation and support (retraining programmes), negotiation (voluntary redundancy packages), manipulation and co-optation, coercion (last resort — use only if urgent and you have power).'},
+   {h:'Handy\'s culture models and strategic drift',b:'Power culture: centralised, fast decisions, high risk of poor decisions. Small owner-run firms. Role culture: bureaucratic, rules-based, slow to change. Large corporations. Task culture: team-focused, flexible, best for innovation. Creative industries. Person culture: the individual is central — professionals. Strategic drift: a business\'s strategy gradually falls out of alignment with the external environment — not one bad decision but small failures to adapt compounding over time. Kodak invented digital photography in 1975 but refused to embrace it. By the time they acted, it was too late.'},
+  ]
+ },
+ terms:[
+  {n:'Lewin force field',d:'Change = driving forces vs restraining forces. Increase drivers OR reduce resistors.'},
+  {n:'Strategic drift',d:'Gradual divergence between business strategy and changing external environment — often unnoticed until crisis.'},
+  {n:'Critical path',d:'Longest sequence of activities in a network diagram — delay here delays the whole project.'},
+  {n:'Total float',d:'LFT − Duration − EST. Maximum time an activity can be delayed without delaying the project.'},
+  {n:'Kotter and Schlesinger',d:'4 reasons for resistance; 6 methods to overcome including education, participation, coercion.'},
+  {n:'Handy power culture',d:'Centralised, fast decisions, high risk. Small owner-run firms.'},
+  {n:'Handy role culture',d:'Bureaucratic, rules-based, slow to change. Large corporations.'},
+  {n:'Handy task culture',d:'Team-focused, flexible, best for innovation. Creative industries.'},
+  {n:'Contingency planning',d:'Planning responses to unexpected events in advance — reduces damage when crises occur.'},
+ ],
+ kps:['Lewin: reducing restraining forces is usually more effective than adding driving forces.','Kotter: 6 methods: education, participation, facilitation, negotiation, manipulation, coercion.','Strategic drift: gradual misalignment — dangerous because imperceptible until crisis.','Total float = LFT − Duration − EST. Critical path = activities where float = 0.','Planned strategy = intended. Emergent strategy = develops in response to unexpected events.'],
+ chains:[
+  {title:'Resistance to change → strategy fails',nodes:[{t:'Change announced',c:'bg10'},{t:'Staff fear job losses',c:'bg2'},{t:'Resistance builds',c:'bg2'},{t:'Productivity falls',c:'bg2'},{t:'Change poorly implemented',c:'bg2'},{t:'Strategic objectives unmet',c:'bg2'}],eval:'Kotter: method to overcome resistance depends on urgency and power. Education works slowly; coercion works fast but destroys morale long-term.',rw:'Post Office Horizon — management imposed new IT system without adequate training. Staff resistance and poor implementation contributed to one of the UK\'s worst miscarriages of justice.'},
+  {title:'Strategic drift → crisis',nodes:[{t:'Environment changes slowly',c:'bg10'},{t:'Business strategy unchanged',c:'bg4'},{t:'Gradual misalignment builds',c:'bg6'},{t:'Competitors adapt faster',c:'bg2'},{t:'Market share erodes',c:'bg2'},{t:'Crisis point reached',c:'bg2'}],eval:'Drift is dangerous because it is gradual and imperceptible. Regular SWOT/PESTLE reviews and a strong change culture prevent it.',rw:'Kodak — invented digital camera internally in 1975 but stuck to film strategy. Gradual drift as digital grew → bankruptcy 2012.'},
+ ],
+ formulas:[{n:'Total float',eq:'LFT − Duration − EST'},{n:'Critical path',eq:'Activities where float = 0'}],
+ mcqs:[
+  {q:'To make change more likely in Lewin\'s model:',opts:['Increase restraining forces','Keep forces equal','Increase drivers OR decrease resistors','Only increase drivers'],ans:2,exp:'Change occurs when driving forces outweigh restraining. Can shift balance either way — reducing resistors often more effective.'},
+  {q:'Handy\'s culture associated with bureaucracy and rules?',opts:['Power culture','Person culture','Task culture','Role culture'],ans:3,exp:'Role culture = bureaucratic, rules-based, slow to change. Common in large organisations.'},
+  {q:'Activity: EST=10, Duration=4, LFT=18. Total float?',opts:['4','18','6','8'],ans:0,exp:'Total float = LFT − Duration − EST = 18 − 4 − 10 = 4 days.'},
+ ],
+ fills:[
+  {s:'In Lewin\'s model, ___ forces push for change.',ans:'driving',hint:'they want change to happen'},
+  {s:'Strategic ___ is when strategy gradually falls out of line with the environment.',ans:'drift',hint:'slowly drifting away'},
+  {s:'The ___ path is the longest sequence of activities in a network diagram.',ans:'critical',hint:'critical by name'},
+ ],
+ written:[{marks:9,ctx:'RetailGiant plans to close 30% of physical stores and shift to online-first. Many employees are resistant.',q:'Analyse the likely causes of employee resistance and how management could overcome this. [9 marks]',ms:'Causes: self-interest (job losses), misunderstanding, different assessment, low tolerance. Overcoming: Kotter — education (explain WHY), participation (involve staff), facilitation (retraining), negotiation (voluntary redundancy). Link to Lewin — reducing restraining forces by addressing specific fears.'}],
+ calcs:[{q:'Activity A: EST 0, Dur 3, LFT 3\nActivity B: EST 3, Dur 5, LFT 8\nActivity C: EST 3, Dur 7, LFT 12\nActivity D: EST 8, Dur 4, LFT 12\nActivity E: EST 12, Dur 3, LFT 15\nCalculate float for each. Identify critical path and minimum project duration.',data:'A: EST 0 | Dur 3 | LFT 3\nB: EST 3 | Dur 5 | LFT 8\nC: EST 3 | Dur 7 | LFT 12\nD: EST 8 | Dur 4 | LFT 12\nE: EST 12 | Dur 3 | LFT 15',ans:'Float A = 3−3−0 = 0 ✓ critical\nFloat B = 8−5−3 = 0 ✓ critical\nFloat C = 12−7−3 = 2 (not critical)\nFloat D = 12−4−8 = 0 ✓ critical\nFloat E = 15−3−12 = 0 ✓ critical\nCritical path: A→B→D→E\nProject duration: 15 days\nActivity C has 2 days float — can be delayed without affecting end date.'}]
+}
+];
+
+// ─── BUILD UI ────────────────────────────────────────────────────────────────
+function init(){
+  // Build topic pills
+  const nav = document.getElementById('topic-scroll');
+  TOPICS.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className='t-pill'+(i===0?' on':'');
+    b.textContent=t.short;
+    b.onclick=()=>switchTopic(i);
+    nav.appendChild(b);
+  });
+  buildContent(0);
+}
+
+function switchTopic(i){
+  curTopic=i;
+  document.querySelectorAll('.t-pill').forEach((b,j)=>b.classList.toggle('on',j===i));
+  buildContent(i);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchSec(sec,el){
+  curSec=sec;
+  document.querySelectorAll('.sec-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.sec-panel').forEach(p=>p.classList.remove('on'));
+  const panel=document.getElementById('sec-'+sec);
+  if(panel) panel.classList.add('on');
+}
+
+function buildContent(ti){
+  const t=TOPICS[ti];
+  const cv=CVS[ti], cl=CLS[ti];
+  const content=document.getElementById('content');
+  content.innerHTML='';
+  content.className='content fade';
+
+  // Topic header
+  const hdr=document.createElement('div');
+  hdr.style.cssText='padding:4px 0 14px;';
+  hdr.innerHTML=`<div style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:Syne,sans-serif;background:${cl};color:${cv};margin-bottom:6px;">Topic ${ti+1}</div><div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:${cv};line-height:1.2;">${t.label}</div>`;
+  content.appendChild(hdr);
+
+  // Build all sections
+  const sections={
+    teacher: buildTeacher(t,cv),
+    terms: buildTerms(t,cv),
+    chains: buildChains(t,cv),
+    formulas: buildFormulas(t,cv),
+    blurt: buildBlurt(ti,t,cv),
+    practice: buildPractice(ti,t,cv)
+  };
+
+  Object.entries(sections).forEach(([sec,el])=>{
+    el.id='sec-'+sec;
+    el.className='sec-panel'+(sec===curSec?' on':'');
+    content.appendChild(el);
+  });
+}
+
+function buildTeacher(t,cv){
+  const d=document.createElement('div');
+  const tn=t.teacher;
+  d.innerHTML=`
+    <div class="card" style="border-left:3px solid ${cv}">
+      <p class="tn-intro">${tn.intro}</p>
+    </div>
+    ${tn.sections.map(s=>`
+      <div class="card">
+        <div class="tn-heading" style="background:${cv}22;color:${cv}">${s.h}</div>
+        <p class="tn-body">${s.b}</p>
+      </div>
+    `).join('')}
+  `;
+  return d;
+}
+
+function buildTerms(t,cv){
+  const d=document.createElement('div');
+  d.innerHTML=`
+    <div class="card" style="border-left:3px solid ${cv}">
+      <div class="card-title">Must-know points</div>
+      ${t.kps.map(k=>`<div class="kp"><span class="kp-dot" style="background:${cv}"></span>${k}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Key terms</div>
+      ${t.terms.map(term=>`
+        <div class="term">
+          <div class="term-name" style="color:${cv}">${term.n}</div>
+          <div class="term-def">${term.d}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  return d;
+}
+
+function buildChains(t,cv){
+  const d=document.createElement('div');
+  d.innerHTML=t.chains.map((ch,ci)=>`
+    <div class="chain-card">
+      <div class="chain-title">${ch.title}</div>
+      <div class="chain-nodes">
+        ${ch.nodes.map((n,ni)=>`
+          <div class="cn ${n.c}">${n.t}</div>
+          ${ni<ch.nodes.length-1?'<span class="ca">→</span>':''}
+        `).join('')}
+      </div>
+      <div class="chain-eval"><strong>Evaluate:</strong> ${ch.eval}</div>
+      <button class="rw-toggle" onclick="toggleRW(this)">💡 Real world example (tap to reveal)</button>
+      <div class="rw-content">${ch.rw}</div>
+    </div>
+  `).join('');
+  return d;
+}
+
+function buildFormulas(t,cv){
+  const d=document.createElement('div');
+  d.innerHTML=`
+    <div class="card">
+      <div class="card-title">Formulas to memorise cold</div>
+      ${t.formulas.map(f=>`
+        <div class="formula">
+          <div class="formula-name">${f.n}</div>
+          <div class="formula-eq">${f.eq}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  return d;
+}
+
+function buildBlurt(ti,t,cv){
+  const d=document.createElement('div');
+  d.innerHTML=`
+    <div class="card" style="border-left:3px solid ${cv}">
+      <div class="card-title">How blurting works</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Read the chains and key points first. Then come back here, hide everything, and type out every chain from memory. Don't look. The act of retrieving is what locks it in.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Blurt the chains</div>
+      <p class="blurt-intro">Pick a chain below, look at the blanked-out nodes, try to recall each step, then reveal to check.</p>
+      ${t.chains.map((ch,ci)=>`
+        <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+          <div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;color:${cv};margin-bottom:10px;">${ch.title}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;">
+            ${ch.nodes.map((n,ni)=>`
+              <div style="width:70px;height:28px;background:var(--border);border-radius:6px;"></div>
+              ${ni<ch.nodes.length-1?'<span style="color:var(--muted);font-weight:700;">→</span>':''}
+            `).join('')}
+          </div>
+          <textarea class="blurt-ta" id="blurt-${ti}-${ci}" placeholder="Write the full chain from memory — every step..." rows="3"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-accent btn-sm" onclick="checkBlurt(${ti},${ci})">Check my answer</button>
+            <button class="btn btn-ghost btn-sm" onclick="revealBlurt(${ti},${ci})">Reveal chain</button>
+          </div>
+          <div class="blurt-feedback" id="bfb-${ti}-${ci}"></div>
+          <div class="blurt-answer-reveal" id="brev-${ti}-${ci}">
+            <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px;font-family:Syne,sans-serif;">CORRECT CHAIN</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;">
+              ${ch.nodes.map((n,ni)=>`
+                <div class="cn ${n.c}">${n.t}</div>
+                ${ni<ch.nodes.length-1?'<span class="ca">→</span>':''}
+              `).join('')}
+            </div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);padding-top:8px;"><strong style="color:var(--text)">Evaluate:</strong> ${ch.eval}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Blurt key points</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Write down every key point you can remember for this topic. Don't look back.</p>
+      <textarea class="blurt-ta" id="blurt-kp-${ti}" placeholder="Dump everything you know about this topic here..." rows="6"></textarea>
+      <button class="btn btn-accent" style="margin-top:8px;" onclick="revealKPs(${ti})">Show what you should have written</button>
+      <div class="blurt-answer-reveal" id="bkp-${ti}">
+        <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px;font-family:Syne,sans-serif;">KEY POINTS</div>
+        ${t.kps.map(k=>`<div class="kp" style="margin-bottom:6px;"><span class="kp-dot" style="background:${cv}"></span>${k}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  return d;
+}
+
+function buildPractice(ti,t,cv){
+  const d=document.createElement('div');
+
+  // Q type tabs
+  const tabs=document.createElement('div');
+  tabs.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;';
+  ['MCQ','Fill Gap','Written','Calcs'].forEach((lbl,i)=>{
+    const tab=document.createElement('button');
+    tab.className='btn btn-ghost btn-sm'+(i===0?' active-tab':'');
+    if(i===0)tab.style.cssText='background:var(--accent);color:white;border-color:var(--accent);';
+    tab.textContent=lbl;
+    tab.onclick=()=>{
+      tabs.querySelectorAll('button').forEach(b=>{b.style.cssText='';b.classList.remove('active-tab');});
+      tab.style.cssText='background:'+cv+';color:#000;border-color:'+cv+';';
+      d.querySelectorAll('.q-section').forEach(s=>s.style.display='none');
+      d.querySelectorAll('.q-section')[i].style.display='block';
+    };
+    tabs.appendChild(tab);
+  });
+  d.appendChild(tabs);
+
+  // MCQ section
+  const mcqSec=document.createElement('div');
+  mcqSec.className='q-section';
+  mcqSec.innerHTML=t.mcqs.map((q,qi)=>`
+    <div class="mcq-box">
+      <div class="mcq-q">${qi+1}. ${q.q}</div>
+      <div>
+        ${q.opts.map((opt,oi)=>`
+          <button class="mcq-opt" onclick="answerMCQ(this,${oi},${q.ans},'${q.exp.replace(/'/g,"\\'")}',${ti},${qi})">${String.fromCharCode(65+oi)}. ${opt}</button>
+        `).join('')}
+      </div>
+      <div class="mcq-fb" id="mcqfb-${ti}-${qi}"></div>
+    </div>
+  `).join('');
+  d.appendChild(mcqSec);
+
+  // Fill gap section
+  const ftgSec=document.createElement('div');
+  ftgSec.className='q-section';
+  ftgSec.style.display='none';
+  ftgSec.innerHTML=t.fills.map((f,fi)=>`
+    <div class="ftg-box">
+      <div class="ftg-sent">${f.s.replace('___',`<input class="ftg-in" id="ftg-${ti}-${fi}" placeholder="${f.hint}" onkeydown="if(event.key==='Enter')checkFill(${ti},${fi},'${f.ans}')">`)}</div>
+      <button class="btn btn-accent btn-sm" onclick="checkFill(${ti},${fi},'${f.ans}')">Check</button>
+      <span class="ftg-msg" id="ftgmsg-${ti}-${fi}"></span>
+    </div>
+  `).join('');
+  d.appendChild(ftgSec);
+
+  // Written section
+  const wrSec=document.createElement('div');
+  wrSec.className='q-section';
+  wrSec.style.display='none';
+  wrSec.innerHTML=t.written.map((w,wi)=>`
+    <div class="written-box">
+      <div class="w-marks">[${w.marks} marks]</div>
+      <div class="w-ctx">${w.ctx}</div>
+      <div class="w-q">${w.q}</div>
+      <textarea class="w-ta" id="written-${ti}-${wi}" placeholder="Write your answer here. Use PEEL. Reference the business. Include evaluation."></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" onclick="copyMarkPrompt(${ti},${wi},${w.marks},'${encodeURIComponent(w.ms)}',this)">📋 Copy marking prompt</button>
+        <button class="btn btn-ghost btn-sm" onclick="showMS(${ti},${wi},'${encodeURIComponent(w.ms)}')">Mark scheme</button>
+      </div>
+      <p class="copy-hint">After copying, paste into the Claude chat to get AI marked instantly.</p>
+      <div class="ai-fb" id="aifb-${ti}-${wi}"></div>
+    </div>
+  `).join('');
+  d.appendChild(wrSec);
+
+  // Calcs section
+  const calcSec=document.createElement('div');
+  calcSec.className='q-section';
+  calcSec.style.display='none';
+  calcSec.innerHTML=t.calcs.map((c,ci)=>`
+    <div class="calc-box">
+      <div class="mcq-q">${c.q}</div>
+      <div class="calc-data">${c.data.split('\n').map(l=>'<div>'+l+'</div>').join('')}</div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleCalc(${ti},${ci})">Show / hide worked answer</button>
+      <div class="calc-ans" id="calc-${ti}-${ci}">${c.ans}</div>
+    </div>
+  `).join('');
+  d.appendChild(calcSec);
+
+  return d;
+}
+
+// ─── INTERACTIONS ─────────────────────────────────────────────────────────────
+function toggleRW(btn){
+  const content=btn.nextElementSibling;
+  const showing=content.style.display==='block';
+  content.style.display=showing?'none':'block';
+  btn.textContent=showing?'💡 Real world example (tap to reveal)':'💡 Hide example';
+}
+
+function checkBlurt(ti,ci){
+  const ta=document.getElementById('blurt-'+ti+'-'+ci);
+  const fb=document.getElementById('bfb-'+ti+'-'+ci);
+  const val=ta.value.trim();
+  if(val.length<20){
+    fb.className='blurt-feedback show';
+    fb.style.cssText='display:block;background:var(--surface2);color:var(--red);';
+    fb.textContent='Write more before checking — at least attempt each step.';
+    return;
+  }
+  const chain=TOPICS[ti].chains[ci];
+  const keywords=chain.nodes.map(n=>n.t.split(' ')[0].toLowerCase());
+  const matches=keywords.filter(k=>val.toLowerCase().includes(k));
+  const pct=Math.round((matches.length/keywords.length)*100);
+  fb.className='blurt-feedback show';
+  if(pct>=80){
+    fb.style.cssText='display:block;background:#0d3326;color:var(--green);';
+    fb.textContent='✓ Great recall — you got '+pct+'% of the key steps. Reveal to check the exact wording.';
+    addScore(2);
+  } else if(pct>=50){
+    fb.style.cssText='display:block;background:#332500;color:var(--amber);';
+    fb.textContent='~ Nearly there — got '+pct+'% of steps. Reveal to see what you missed.';
+  } else {
+    fb.style.cssText='display:block;background:#3a0d15;color:var(--red);';
+    fb.textContent='✗ Only '+pct+'% recalled. Reveal the chain, read it twice, cover it, try again.';
+  }
+}
+
+function revealBlurt(ti,ci){
+  document.getElementById('brev-'+ti+'-'+ci).className='blurt-answer-reveal show';
+}
+
+function revealKPs(ti){
+  document.getElementById('bkp-'+ti).className='blurt-answer-reveal show';
+}
+
+function answerMCQ(btn,chosen,correct,exp,ti,qi){
+  const box=btn.closest('.mcq-box');
+  box.querySelectorAll('.mcq-opt').forEach(b=>b.onclick=null);
+  const fb=document.getElementById('mcqfb-'+ti+'-'+qi);
+  if(chosen===correct){
+    btn.classList.add('correct');
+    fb.className='mcq-fb show c';
+    fb.textContent='✓ Correct! '+exp;
+    addScore(2);
+  } else {
+    btn.classList.add('wrong');
+    box.querySelectorAll('.mcq-opt')[correct].classList.add('reveal');
+    fb.className='mcq-fb show w';
+    fb.textContent='✗ Incorrect. '+exp;
+  }
+}
+
+function checkFill(ti,fi,answer){
+  const input=document.getElementById('ftg-'+ti+'-'+fi);
+  const msg=document.getElementById('ftgmsg-'+ti+'-'+fi);
+  const val=input.value.trim().toLowerCase();
+  if(val===answer.toLowerCase()||(answer.toLowerCase().includes(val)&&val.length>2)){
+    input.classList.add('c');
+    msg.style.color='var(--green)';
+    msg.textContent='✓ Correct!';
+    input.disabled=true;
+    addScore(1);
+  } else {
+    input.classList.add('w');
+    msg.style.color='var(--red)';
+    msg.textContent='✗ Answer: '+answer;
+  }
+}
+
+function toggleCalc(ti,ci){
+  const el=document.getElementById('calc-'+ti+'-'+ci);
+  el.style.display=el.style.display==='block'?'none':'block';
+}
+
+function showMS(ti,wi,msEnc){
+  const fb=document.getElementById('aifb-'+ti+'-'+wi);
+  fb.className='ai-fb show';
+  fb.innerHTML='<div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:6px;font-family:Syne,sans-serif;">MARK SCHEME</div><div style="font-size:12px;line-height:1.7;">'+decodeURIComponent(msEnc)+'</div>';
+}
+
+function copyMarkPrompt(ti,wi,maxMarks,msEnc,btn){
+  const ta=document.getElementById('written-'+ti+'-'+wi);
+  const fb=document.getElementById('aifb-'+ti+'-'+wi);
+  const answer=ta.value.trim();
+  if(!answer||answer.length<20){
+    fb.className='ai-fb show';
+    fb.innerHTML='<div style="color:var(--red)">Write your answer first.</div>';
+    return;
+  }
+  const ms=decodeURIComponent(msEnc);
+  const topic=TOPICS[ti].label;
+  const prompt='You are an AQA A-Level Business examiner. Mark this student answer.\n\nTopic: '+topic+'\nMarks: '+maxMarks+'\nMark scheme: '+ms+'\n\nStudent answer: '+answer+'\n\nRespond with: Score out of '+maxMarks+', what they did well (2-3 points), what they missed (2-3 points), one sentence to boost their mark. Start with: Score: X/'+maxMarks;
+  navigator.clipboard.writeText(prompt).then(()=>{
+    btn.textContent='✓ Copied!';
+    btn.style.background='var(--green)';
+    btn.style.color='#000';
+    fb.className='ai-fb show';
+    fb.innerHTML='<div style="color:var(--teal);font-size:13px;">✓ Prompt copied. Paste it into the Claude chat above to get marked instantly.</div>';
+    setTimeout(()=>{btn.textContent='📋 Copy marking prompt';btn.style.background='';btn.style.color='';},3000);
+  }).catch(()=>{
+    fb.className='ai-fb show';
+    fb.innerHTML='<div style="font-size:12px;color:var(--muted);padding:10px;background:var(--surface2);border-radius:7px;user-select:all;line-height:1.6;white-space:pre-wrap;">'+prompt.replace(/</g,'&lt;')+'</div><div style="color:var(--amber);font-size:12px;margin-top:6px;">Select all the text above and copy it manually.</div>';
+  });
+}
+
+function addScore(pts){
+  score+=pts;
+  document.getElementById('score').textContent='Score: '+score;
+}
+
+init();
+</script>
+</body>
+</html>
